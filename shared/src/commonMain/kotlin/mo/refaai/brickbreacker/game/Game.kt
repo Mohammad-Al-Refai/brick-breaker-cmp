@@ -6,7 +6,11 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +30,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -98,7 +103,10 @@ fun Game(vm: GameViewModel = koinViewModel(), onClose: () -> Unit) {
             }
 
         )
-        logs(state)
+        if (state.devMode) {
+            logs(state)
+        }
+        GameHeader(state)
         if (state.isPause) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -114,10 +122,15 @@ fun Game(vm: GameViewModel = koinViewModel(), onClose: () -> Unit) {
 
 @Composable
 fun logs(state: GameState) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
         Column(modifier = Modifier.background(color = Color(0xD3322E2E))) {
             Text(
                 text = "Total bricks: ${state.bricks.size}",
+                fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                color = Color.Yellow
+            )
+            Text(
+                text = "Lives: ${state.lives}",
                 fontSize = MaterialTheme.typography.labelMedium.fontSize,
                 color = Color.Yellow
             )
@@ -129,6 +142,33 @@ fun logs(state: GameState) {
             Text(
                 text = "Ball direction: ${state.brickBreaker.direction}",
                 fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                color = Color.Yellow
+            )
+        }
+    }
+}
+
+@Composable
+fun GameHeader(state: GameState) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
+        Column {
+            Row {
+                repeat(state.lives) {
+                    Box(
+                        modifier = Modifier.padding(end = 10.dp).size(20.dp)
+                            .background(Color.Red, shape = CircleShape)
+                    )
+                }
+                repeat(MAX_LIVES - state.lives) {
+                    Box(
+                        modifier = Modifier.padding(end = 10.dp).size(20.dp)
+                            .background(Color.Gray, shape = CircleShape)
+                    )
+                }
+            }
+            Text(
+                text = "Score: ${state.score}",
+                fontSize = MaterialTheme.typography.headlineLarge.fontSize,
                 color = Color.Yellow
             )
         }
